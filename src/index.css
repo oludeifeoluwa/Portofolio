@@ -1,148 +1,347 @@
 @import "tailwindcss";
 
+/* Two themes. `dark` on <html> is the indigo night; without it the same colour
+   roles take their light values (see :root:not(.dark) below). The Excel
+   dashboards switch through their own dark: variants. */
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  /* Colors */
-  --color-tangerine-tag: #f69251;
-  --color-midnight-ink: #181825;
-  --color-graphite: #484758;
-  --color-deep-slate: #242433;
-  --color-carbon: #000000;
-  --color-stone: #636363;
-  --color-pebble: #949494;
-  --color-ash: #8b8b8b;
-  --color-fog: #f7f7f7;
-  --color-snow: #ffffff;
-  --color-peach-whisper: #fad7c1;
-  --color-dusty-rose: #c97b84;
+  /* Tokens the Excel dashboards are built on */
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-inset: var(--inset);
+  --color-elevated: var(--elevated);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-line: var(--line);
+  --color-line-subtle: var(--line-subtle);
 
-  /* Typography */
-  --font-pp-radio-grotesk-light: 'Plus Jakarta Sans', 'PP Radio Grotesk Light', sans-serif;
-  --font-heading: 'Plus Jakarta Sans', 'PP Radio Grotesk Light', sans-serif;
-  --font-inter: 'Inter', sans-serif;
-  --font-sans: 'Inter', sans-serif;
-  --font-serif: 'Newsreader', serif;
+  /* Colour roles, dark values. Light mode swaps them in :root:not(.dark). */
+  --color-night: #10133a;   /* page background */
+  --color-deep: #171b4a;    /* raised surfaces */
+  --color-rule: #2a2f6b;    /* lines */
+  --color-haze: #9ea3d4;    /* secondary text */
+  --color-paper: #eef0ff;   /* main text */
+  --color-accent: #ffe14d;  /* the highlight used as text or a thin line */
+  --color-signal: #ffe14d;  /* highlighter fills: buttons, badges, the scanline */
 
-  /* Radii */
-  --radius-cards: 24px;
-  --radius-buttons: 28px;
-  --radius-badges: 100px;
-  --radius-inputs: 0px;
+  /* Fixed colours for surfaces that look the same in both themes */
+  --color-coal: #10133a;    /* text on the yellow */
+  --color-snow: #eef0ff;    /* text on dark covers */
+  --color-mist: #9ea3d4;    /* secondary text on dark covers */
+  --color-sheet: #f3f2ec;
+  --color-sheet-ink: #171a3f;
+
+  --font-sans: 'Archivo', ui-sans-serif, system-ui, sans-serif;
+  --font-heading: 'Archivo', ui-sans-serif, system-ui, sans-serif;
+  /* The dashboards use font-mono for figures; keep them in Archivo with tabular numbers. */
+  --font-mono: 'Archivo', ui-sans-serif, system-ui, sans-serif;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
 }
 
 @layer base {
-  html, body {
-    background-color: #f7f7f7;
-    color: #181825;
-    font-family: var(--font-inter);
-    letter-spacing: -0.015em;
-    overflow-x: hidden;
-    transition: background-color 0.3s ease, color 0.3s ease;
+  :root {
+    --page: #10133a;
+    --surface: #161a47;
+    --inset: #13163f;
+    --elevated: #1f2457;
+    --ink: #eef0ff;
+    --muted: #b3b7e0;
+    --subtle: #8f94c7;
+    --line: #2c3170;
+    --line-subtle: #23285f;
+
+    --grid-line: #262b66;
+    --scroll-thumb: #3a4087;
+    --shadow-deep: #05061a;
+    --tonearm: #c9cbe8;
+    --rift-1: #10133a;
+    --rift-2: #141848;
+    --rift-3: #0e1134;
+    --rift-4: #171b4f;
+    --rift-5: #11143d;
+    --rift-6: #151947;
+    color-scheme: dark;
   }
 
-  html.dark, html.dark body {
-    background-color: #0b0c0e;
-    color: #e2e8f0;
+  /* Light: ink and highlighter on cool paper. */
+  :root:not(.dark) {
+    --color-night: #f3f3f8;
+    --color-deep: #e9e9f3;
+    --color-rule: #d3d4e6;
+    --color-haze: #555b8c;
+    --color-paper: #12153d;
+    --color-accent: #353ca6;
+
+    --page: #f3f3f8;
+    --surface: #ffffff;
+    --inset: #f6f6fb;
+    --elevated: #ebebf4;
+    --ink: #12153d;
+    --muted: #4b5080;
+    --subtle: #6c7199;
+    --line: #d7d8e8;
+    --line-subtle: #e5e6f1;
+
+    --grid-line: #dcdcea;
+    --scroll-thumb: #c3c5dd;
+    --shadow-deep: rgb(27 31 88 / 0.24);
+    --tonearm: #6b70a8;
+    --rift-1: #f3f3f8;
+    --rift-2: #e9e9f3;
+    --rift-3: #f7f7fb;
+    --rift-4: #e2e2ee;
+    --rift-5: #eeeef6;
+    --rift-6: #e5e5f0;
+    color-scheme: light;
+  }
+
+  html {
+    background-color: var(--color-night);
+    color: var(--color-paper);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: 17px;
+    line-height: 1.55;
+    font-stretch: 100%;
+    letter-spacing: -0.005em;
+    background-color: var(--color-night);
+    color: var(--color-paper);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-pp-radio-grotesk-light);
-    color: #000000;
-    font-weight: 400;
-    letter-spacing: -0.01em;
-  }
-
-  html.dark h1, html.dark h2, html.dark h3, html.dark h4, html.dark h5, html.dark h6 {
-    color: #f8fafc;
+    font-family: var(--font-sans);
+    font-weight: 700;
+    color: inherit;
+    letter-spacing: -0.02em;
   }
 
   img, svg, video, canvas {
     max-width: 100%;
   }
+
+  .font-mono {
+    font-variant-numeric: tabular-nums;
+  }
+
+  ::selection {
+    background: var(--color-signal);
+    color: var(--color-coal);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
 }
 
-/* Dialog Box Shadows */
-.shadow-dialog-subtle {
-  box-shadow: rgba(24, 24, 37, 0.12) 0px 2px 3px -2px;
+/* Site classes live in the components layer so utilities can override them. */
+@layer components {
+  /* ---------- Type ---------- */
+
+  /* Expanded heavy Archivo: the voice of the site. */
+  .display {
+    font-stretch: 125%;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 0.92;
+  }
+
+  .display-wide {
+    font-stretch: 125%;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+  }
+
+  .label {
+    font-stretch: 92%;
+    font-weight: 500;
+    font-size: 13px;
+    letter-spacing: 0.01em;
+    color: var(--color-haze);
+  }
+
+  .wrap {
+    padding-inline: clamp(20px, 4.5vw, 72px);
+  }
+
+  /* ---------- Actions ---------- */
+
+  /* Primary: a highlighter block. */
+  .btn-signal {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 22px;
+    border-radius: 3px;
+    background: var(--color-signal);
+    color: var(--color-coal);
+    font-weight: 650;
+    font-stretch: 108%;
+    font-size: 15px;
+    line-height: 1;
+    transition: transform 240ms var(--ease-out-expo), box-shadow 240ms var(--ease-out-expo);
+  }
+  .btn-signal:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px -10px #ffe14d88;
+  }
+
+  /* Secondary: text whose underline draws in. */
+  .btn-line {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 2px;
+    color: var(--color-paper);
+    font-weight: 600;
+    font-stretch: 108%;
+    font-size: 15px;
+    line-height: 1;
+  }
+  .btn-line::after {
+    content: '';
+    position: absolute;
+    left: 2px;
+    right: 2px;
+    bottom: 8px;
+    height: 2px;
+    background: currentColor;
+    transform-origin: right;
+    transform: scaleX(0.35);
+    transition: transform 420ms var(--ease-out-expo);
+  }
+  .btn-line:hover::after {
+    transform-origin: left;
+    transform: scaleX(1);
+  }
 }
 
-.shadow-dialog-button {
-  box-shadow: rgba(0, 0, 0, 0.04) 0px 1px 2px 0px, rgba(0, 0, 0, 0.02) 0px 2px 4px 0px, rgba(0, 0, 0, 0.02) 0px 4px 8px 0px;
-}
-
-.shadow-dialog-mockup-fade {
-  box-shadow: rgba(247, 247, 247, 0.7) 0px -40px 40px 0px;
-}
-
-/* Dialog Button Styles */
-.btn-tangerine {
-  background-color: #f69251;
-  color: #000000;
-  border-radius: 28px;
-  padding: 12px 24px;
-  font-family: var(--font-inter);
-  font-weight: 500;
-  font-size: 14px;
-  transition: all 0.2s ease;
-  box-shadow: rgba(0, 0, 0, 0.04) 0px 1px 2px 0px, rgba(0, 0, 0, 0.02) 0px 2px 4px 0px;
-}
-.btn-tangerine:hover {
-  background-color: #f5843a;
-  transform: translateY(-1px);
-}
-
+/* Older class names the dashboards still use. */
 .btn-ghost-pill {
-  background-color: #ffffff;
-  color: #000000;
-  border-radius: 28px;
-  padding: 12px 24px;
-  font-family: var(--font-inter);
-  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 18px;
+  border-radius: 3px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
   font-size: 14px;
-  transition: all 0.2s ease;
-  box-shadow: rgba(24, 24, 37, 0.08) 0px 2px 3px -2px;
+  transition: border-color 200ms, transform 240ms var(--ease-out-expo);
 }
-.btn-ghost-pill:hover {
-  background-color: #fcfcfc;
-  transform: translateY(-1px);
+.btn-ghost-pill:hover { border-color: var(--color-accent); transform: translateY(-1px); }
+.btn-tangerine {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 18px;
+  border-radius: 3px;
+  background: var(--color-signal);
+  color: var(--color-coal);
+  font-weight: 650;
+  font-size: 14px;
+}
+.shadow-dialog-subtle { box-shadow: 0 1px 0 #ffffff08 inset, 0 10px 30px #0000002e; }
+
+/* ---------- Excel dashboards ---------- */
+
+.analytics-shell { border: 1px solid var(--line); background: var(--surface); border-radius: 18px; overflow: hidden; box-shadow: 0 30px 80px -30px var(--shadow-deep); }
+.analytics-card { background: var(--inset); border: 1px solid var(--line-subtle); border-radius: 12px; padding: 22px; min-width: 0; }
+.analytics-control { width: 100%; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 10px 12px; border-radius: 8px; font-size: 13px; }
+.analytics-tab { padding: 12px 18px; border-radius: 8px; text-align: left; color: var(--muted); cursor: pointer; transition: background 180ms, color 180ms; }
+.analytics-tab[aria-pressed="true"] { background: var(--elevated); color: var(--ink); box-shadow: 0 0 0 1px var(--color-accent) inset; }
+.analytics-tab:hover { background: var(--elevated); }
+.analytics-row:nth-child(even) { background: var(--inset); }
+
+/* ---------- Scrollbar ---------- */
+
+html { scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) var(--color-night); }
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: var(--color-night); }
+::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 999px; border: 3px solid var(--color-night); }
+::-webkit-scrollbar-thumb:hover { background: var(--color-accent); }
+
+/* ---------- Motion helpers ---------- */
+
+/* Letters of kinetic headings sit in a mask so they can rise into view. */
+.mask-line {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
 }
 
-/* Custom scrollbar */
-html {
-  scrollbar-width: thin;
-  scrollbar-color: #c7c7c7 #f7f7f7;
+/* Grain keeps the flat colour from looking like a default fill. */
+.grain::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 
-html.dark {
-  scrollbar-color: #4a4b57 #0b0c0e;
+:root:not(.dark) .grain::before {
+  filter: invert(1);
+  opacity: 0.045;
 }
 
-::-webkit-scrollbar {
-  width: 10px;
-}
-::-webkit-scrollbar-track {
-  background: #f7f7f7;
-}
-::-webkit-scrollbar-thumb {
-  background: #c7c7c7;
-  border-radius: 999px;
-  border: 3px solid #f7f7f7;
-  min-height: 44px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #f69251;
+section[id] { scroll-margin-top: 80px; }
+
+/* Theme switch: the new theme grows out of the toggle in a circle (see lib/theme). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }
 
-html.dark::-webkit-scrollbar-track {
-  background: #0b0c0e;
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
-html.dark::-webkit-scrollbar-thumb {
-  background: #4a4b57;
-  border-color: #0b0c0e;
+/* ---------- Work stage ---------- */
+
+@keyframes cue {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(320%); }
 }
 
-html.dark::-webkit-scrollbar-thumb:hover {
-  background: #f69251;
+/* The lens: hovering a screenshot opens a hole onto the dot matrix underneath. */
+@property --lr {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+.lens {
+  --lx: 50%;
+  --ly: 50%;
+  --lr: 0px;
+  transition: --lr 450ms var(--ease-out-expo);
+}
+@media (hover: hover) and (pointer: fine) {
+  .lens:hover { --lr: 130px; }
+}
+.lens-image {
+  -webkit-mask-image: radial-gradient(circle var(--lr) at var(--lx) var(--ly), transparent 0 55%, #000 100%);
+  mask-image: radial-gradient(circle var(--lr) at var(--lx) var(--ly), transparent 0 55%, #000 100%);
 }

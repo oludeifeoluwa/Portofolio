@@ -12,10 +12,10 @@ export const Badge: React.FC<BadgeProps> = ({
   className = '',
 }) => {
   const styles = {
-    neutral: 'bg-[#f7f7f7] text-[#484758] border border-[#e5e5e5]',
-    white: 'bg-white text-[#484758] border border-[#e5e5e5] shadow-xs',
+    neutral: 'bg-page text-muted border border-line',
+    white: 'bg-surface text-muted border border-line shadow-xs',
     dark: 'bg-[#181825] text-white border border-[#181825]',
-    accent: 'bg-[#f7f7f7] text-[#181825] border border-[#e5e5e5]',
+    accent: 'bg-page text-ink border border-line',
   };
 
   return (

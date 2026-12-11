@@ -34,19 +34,3 @@ export interface GitHubRepo {
   category: string;
   stars?: number;
 }
-
-export interface CapabilityGroup {
-  id: string;
-  number: string;
-  title: string;
-  skills: string[];
-  description: string;
-}
-
-export interface PhilosophyArticle {
-  id: string;
-  title: string;
-  summary: string;
-  topic: string;
-  readTime: string;
-}

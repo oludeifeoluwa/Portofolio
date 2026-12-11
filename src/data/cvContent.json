@@ -1,0 +1,30 @@
+{
+  "name": "Olude Ifeoluwa",
+  "title": "Data Analyst in Training | Software Engineering Undergraduate",
+  "email": "bioes2007@gmail.com",
+  "phone": "+234 907 219 3710",
+  "location": "Ibadan, Nigeria",
+  "linkedin": "https://linkedin.com/in/olude-ifeoluwa-a15828386/",
+  "github": "https://github.com/oludeifeoluwa/",
+  "summary": "Software Engineering undergraduate with hands-on experience preparing datasets and building Excel dashboards using Pivot Tables, Power Query, and KPI reporting. Uses SQL and Python (pandas) for analysis and n8n for workflow automation, with additional experience building React and TypeScript applications.",
+  "education": {"institution": "Mountain Top University", "degree": "BSc Software Engineering", "period": "2023 - 2027", "status": "In progress; expected graduation 2027"},
+  "skills": [
+    {"label": "Excel & reporting", "text": "Pivot Tables, Power Query, dashboards, slicers, XLOOKUP/VLOOKUP, IF, SUMIFS, COUNTIFS"},
+    {"label": "Data analysis", "text": "Data cleaning, missing-value handling, SQL fundamentals (SELECT, WHERE, GROUP BY, JOIN), Python (pandas)"},
+    {"label": "Development & automation", "text": "React, TypeScript, JavaScript, Firebase, n8n, Google Sheets, Git & GitHub"}
+  ],
+  "projects": [
+    {"title": "DSN Bootcamp Retail Dashboard", "tool": "Microsoft Excel", "year": "2026", "bullets": ["Analyzed 420 cleaned transactions across five Nigerian markets, covering product categories, sales channels, discounts, gross profit, and returns.", "Used standardized categories, restored product costs, and calculated sales to support market and monthly performance reporting."]},
+    {"title": "Supermarket Sales Dashboard", "tool": "Microsoft Excel", "year": "2025", "bullets": ["Built a retail dashboard for 1,000 transactions across three branches, with customer, branch, and gender filters and product, payment, and monthly sales views."]},
+    {"title": "WorkNest PRO", "tool": "React, TypeScript, Firebase", "year": "2026", "bullets": ["Built a collaborative workspace with project and task management, real-time communication, and AI integration.", "Contributed to the team presentation at Hackton 1.0, where the team received the 3rd place Certificate of Excellence."]},
+    {"title": "Billionaires Dataset Dashboard", "tool": "Microsoft Excel", "year": "2025", "bullets": ["Cleaned a global billionaires dataset and built an interactive dashboard using Pivot Tables, slicers, and KPIs to explore wealth distribution."]},
+    {"title": "Data Cleaning & Analysis Practice", "tool": "Excel, SQL, Python (pandas)", "year": "2024", "bullets": ["Removed duplicates, handled missing values, standardized datasets, and used spreadsheet formulas, SQL queries, and pandas to summarize data."]}
+  ],
+  "credentials": [
+    {"title": "n8n Automation Certification", "detail": "Completed"},
+    {"title": "Kaggle Python Course", "detail": "Completed, August 2026"},
+    {"title": "L.E.G.I.T Innovation Hub / Oyo State Government", "detail": "Web & Mobile App Development (AI-Assisted), August 2026"},
+    {"title": "Hackton 1.0", "detail": "Team award: 3rd place Certificate of Excellence, August 2026"},
+    {"title": "APtech Solutions Python Programming", "detail": "In progress"}
+  ]
+}

@@ -2,7 +2,7 @@ import { Project } from '../types';
 
 export const FEATURED_PROJECTS: Project[] = [
   {
-    title: 'WORKNEST',
+    title: 'WorkNest',
     slug: 'worknest',
     tagline: 'Workflow-first organizational digital workspace built for high-accountability project execution.',
     category: 'Product Design · Full Stack · AI · Firebase',
@@ -69,7 +69,7 @@ FIREBASE DB   GEMINI AI API   WEBRTC CALLS`,
     ],
   },
   {
-    title: 'CAMPUSPAY',
+    title: 'CampusPay',
     slug: 'campuspay',
     tagline: 'Student digital wallet and campus payment infrastructure for streamlined transactions.',
     category: 'Product Design · Full Stack · API Architecture · Wallet',
@@ -123,7 +123,7 @@ AUTH    WALLET DB    PAYMENT LOGS`,
     ],
   },
   {
-    title: 'DWELL & DECOR',
+    title: 'Dwell & Decor',
     slug: 'dwell-and-decor',
     tagline: 'Student-focused room decoration e-commerce platform featuring an AI Decor Advisor.',
     category: 'Product Design · Full Stack · AI Integration · E-Commerce',
@@ -168,6 +168,78 @@ GEMINI AI (Decor Advisor) + jsPDF (Receipt Generation)`,
     solutionSummary: `Dwell & Decor connects product discovery with AI-assisted interior planning, helping students furnish their living spaces with confidence.`,
     lessonsLearned: [
       'E-commerce experiences are vastly improved when AI acts as an contextual advisor rather than a generic chatbot.',
+    ],
+  },
+  {
+    title: 'ClearFlow',
+    slug: 'clearflow',
+    tagline: 'Online student clearance system that replaces paper forms with staged office approvals and verifiable certificates.',
+    category: 'Full Stack · Workflow Systems · Security · Python',
+    year: '2026',
+    role: 'Full-Stack Engineer',
+    technologies: ['Python', 'Flask', 'SQLAlchemy', 'PostgreSQL', 'JavaScript', 'HTML/CSS', 'QR Code', 'Pytest', 'Render'],
+    featured: true,
+    status: 'IN DEVELOPMENT',
+    heroImage: '/assets/clearflow-screen.png',
+    githubUrl: 'https://github.com/oludeifeoluwa/clearflow-student-clearance',
+    overview: `ClearFlow (MTU e-Clearance) moves graduation clearance at Mountain Top University online. Students apply once and upload their documents. The Library, Bursary, Head of Department and every other office approve or reject in stages, and a QR-sealed certificate is issued once every mandatory office has signed off.`,
+    problem: `Final-year students had to carry a paper clearance form from office to office, queueing for each signature. Nobody could see where an application was stuck, rejected documents meant starting the walk again, and a printed certificate was easy to forge.`,
+    context: `Built as a Flask + SQLAlchemy web application that runs on SQLite locally and on PostgreSQL or MySQL in production through a single environment variable. It ships with a Render Blueprint (gunicorn web service plus a Postgres database) and a 20-test pytest suite.`,
+    myRoleDetails: `Designed and built the whole system: the data model, student application wizard, staged routing engine, officer and admin consoles, notification service, certificate sealing and public verification, security hardening, and the deployment setup.`,
+    approach: [
+      'Verified self-registration against institutional records, with sign-in by matric number or email.',
+      'Built a multi-step application wizard: form, document upload, review, declaration, then a tracked reference number.',
+      'Routed each request through offices in stages, scoped to the right department or faculty.',
+      'Gave officers a split-view workspace to approve, reject with a reason, or request a document re-upload.',
+      'Built an admin console for users, offices, clearance periods, required documents, workflow rules, reports and CSV export.',
+    ],
+    workflowSteps: [
+      { step: '01', label: 'REGISTER', description: 'Student activates an account verified against registry records.' },
+      { step: '02', label: 'APPLY', description: 'Fill the clearance form and upload receipts and slips.' },
+      { step: '03', label: 'ROUTE', description: 'Request moves through offices in configured stages.' },
+      { step: '04', label: 'DECIDE', description: 'Each office approves, rejects with a reason, or asks for a re-upload.' },
+      { step: '05', label: 'RESUBMIT', description: 'Student fixes rejected items without restarting the whole process.' },
+      { step: '06', label: 'CERTIFY', description: 'Certificate issued with a unique number, verification code and QR seal.' },
+      { step: '07', label: 'VERIFY', description: 'Anyone can check a certificate publicly by seal hash or number and code.' },
+    ],
+    designDecisions: [
+      'Student dashboard built around a progress ring and an office-by-office checklist, so status is clear at a glance.',
+      'Split-view officer workspace keeps the request details and the uploaded documents side by side.',
+      'Officers see items past the turnaround SLA, which the admin sets per academic session.',
+    ],
+    engineeringDetails: [
+      'Certificates carry an HMAC-SHA256 seal and QR code, with admin revoke and reinstate.',
+      'Passwords hashed with scrypt; accounts lock for 15 minutes after 5 failed sign-ins; CSRF tokens on every POST.',
+      'Uploads checked by extension and file signature, given random names, and served only after an authorisation check.',
+      'Role-based and record-based access control, so officers only see their own office, department or faculty.',
+      'Recorded decisions are immutable, and every approval, upload, login and admin change goes to an audit log.',
+    ],
+    architectureDiagram: `STUDENT / OFFICER / ADMIN (Browser)
+   ↓
+FLASK APP (Blueprints: auth · student · officer · admin)
+   ↓
+SERVICES (routing · decisions · notifications · certificates)
+ ↙             ↓              ↘
+SQLALCHEMY DB  EMAIL (SMTP)   QR + HMAC SEAL
+(SQLite / Postgres / MySQL)`,
+    challenges: [
+      {
+        problem: 'Making sure officers can only act on requests that belong to their office, department or faculty.',
+        resolution: 'Combined role-based checks with record-based scoping on every query and route, and covered access control in the test suite.',
+      },
+      {
+        problem: 'Stopping forged or altered clearance certificates.',
+        resolution: 'Sealed each certificate with an HMAC-SHA256 signature and QR code, verifiable on a public page and revocable by an admin.',
+      },
+      {
+        problem: 'Keeping uploaded documents after redeploys on a free host.',
+        resolution: 'Stored uploads in the database rather than on the ephemeral filesystem.',
+      },
+    ],
+    solutionSummary: `ClearFlow turns a week of queueing into one online application that every office processes in order, with a full audit trail and a certificate anyone can verify.`,
+    lessonsLearned: [
+      'In approval workflows, clear rejection reasons and easy resubmission matter as much as the happy path.',
+      'Security for a records system is many small layers: hashing, CSRF, upload checks, scoped access and audit logs together.',
     ],
   },
 ];

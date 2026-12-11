@@ -1,0 +1,7 @@
+node_modules/
+dist/
+tmp/
+*.tsbuildinfo
+
+# Components from the previous design, kept as a backup during the redesign
+_old-design/

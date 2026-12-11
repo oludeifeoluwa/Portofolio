@@ -1,18 +1,31 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/jpeg" href="/assets/ifeoluwa-photo.jpg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Olude Ifeoluwa — Digital Product Builder & Full-Stack Engineer</title>
-    <meta name="description" content="Portfolio of Olude Ifeoluwa — Digital product builder, UX engineer, and full-stack developer building scalable web systems, wallets, and interactive software." />
-    
-    <!-- Google Fonts: Inter & Plus Jakarta Sans / DM Sans for geometric grotesque -->
+    <meta name="theme-color" content="#10133a" />
+    <script>
+      // Set the theme before anything paints: the visitor's choice, else their system setting.
+      (function () {
+        var theme = null;
+        try { theme = localStorage.getItem('portfolio-theme'); } catch (e) {}
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        }
+        var root = document.documentElement;
+        if (theme === 'dark') root.classList.add('dark');
+        root.style.colorScheme = theme;
+        document.querySelector('meta[name="theme-color"]').setAttribute('content', theme === 'dark' ? '#10133a' : '#f3f3f8');
+      })();
+    </script>
+    <title>Olude Ifeoluwa · Data analyst and product builder</title>
+    <meta name="description" content="Olude Ifeoluwa cleans data, builds Excel dashboards, and ships web products. Software engineering student at Mountain Top University, Ibadan." />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" rel="stylesheet">
   </head>
-  <body class="bg-[#f7f7f7] text-[#181825] antialiased selection:bg-[#f69251] selection:text-black font-sans min-h-screen overflow-x-hidden">
+  <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

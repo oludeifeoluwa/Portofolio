@@ -2,8 +2,24 @@ import { GitHubRepo } from '../types';
 
 export const GITHUB_PROJECTS: GitHubRepo[] = [
   {
+    name: 'Bank-app',
+    description: 'Northpoint Bank: a USD banking simulator with practice accounts, transfers, deposits, bill pay, card purchases, a cash-flow chart and an owner dashboard. Balances persist in SQLite behind an Express API.',
+    technology: ['React', 'JavaScript', 'Express', 'SQLite', 'Vite'],
+    githubUrl: 'https://github.com/oludeifeoluwa/Bank-app',
+    status: 'PROTOTYPE',
+    category: 'Full-Stack / Fintech',
+  },
+  {
+    name: 'callOga',
+    description: 'Artisan marketplace connecting households and businesses with nearby verified artisans: bookings, job tracking, messaging, reviews, and live job location on maps, with escrow payments planned.',
+    technology: ['React', 'TypeScript', 'Supabase', 'Express', 'Gemini API', 'Leaflet'],
+    githubUrl: 'https://github.com/oludeifeoluwa/callOga',
+    status: 'IN DEVELOPMENT',
+    category: 'Full-Stack / Marketplace',
+  },
+  {
     name: 'aproko-emergency-hub',
-    description: 'Emergency incident response and dispatch dispatch portal connecting citizen alerts with emergency responders.',
+    description: 'Emergency incident response and dispatch portal connecting citizen alerts with emergency responders.',
     technology: ['TypeScript', 'React', 'Node.js', 'Tailwind CSS'],
     githubUrl: 'https://github.com/oludeifeoluwa/aproko-emergency-hub',
     status: 'PROTOTYPE',

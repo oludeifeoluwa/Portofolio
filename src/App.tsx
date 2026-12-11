@@ -1,41 +1,75 @@
-import React, { useState, useCallback } from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import { ThemeProvider } from './context/ThemeContext';
-import { Navbar } from './components/common/Navbar';
-import { Footer } from './components/common/Footer';
-import { PageLoader } from './components/common/PageLoader';
+import React, { useEffect } from 'react';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { SmoothScrollProvider, useSmoothScroll } from './lib/smoothScroll';
+import { ThemeProvider } from './lib/theme';
+import { RiftProvider } from './components/motion/RiftTransition';
+import { SelectionBox } from './components/motion/SelectionBox';
+import { Nav } from './components/common/Nav';
 import { HomePage } from './pages/HomePage';
-import { WorkPage } from './pages/WorkPage';
-import { AboutPage } from './pages/AboutPage';
-import { ExperimentsPage } from './pages/ExperimentsPage';
-import { ContactPage } from './pages/ContactPage';
 import { CaseStudyPage } from './pages/CaseStudyPage';
 
-export const App: React.FC = () => {
-  const [loading, setLoading] = useState(true);
-  const handleDone = useCallback(() => setLoading(false), []);
+/** Every route change starts at the top, or at the section named in the hash. */
+const ScrollManager: React.FC = () => {
+  const { pathname, hash } = useLocation();
+  const { scrollTo } = useSmoothScroll();
 
-  return (
-    <ThemeProvider>
-      <PageLoader onDone={handleDone} />
-      <Router>
-        <div className={`min-h-screen bg-[#f7f7f7] dark:bg-[#0b0c0e] text-[#181825] dark:text-[#e2e8f0] flex flex-col justify-between selection:bg-[#f69251]/20 selection:text-[#181825] transition-opacity duration-500 ${loading ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
-          <Navbar />
-          <div className="flex-grow">
+  useEffect(() => {
+    if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
+  }, []);
+
+  useEffect(() => {
+    if (!hash) {
+      scrollTo(0, { immediate: true });
+      return;
+    }
+    const id = decodeURIComponent(hash.slice(1));
+    const offset = id === 'work' ? 0 : -24;
+    // Images and fonts can still move the target after the first jump, so
+    // settle on it again a couple of times unless the visitor starts scrolling.
+    let touched = false;
+    const stop = () => (touched = true);
+    const jump = () => {
+      const el = document.getElementById(id);
+      if (el && !touched) scrollTo(el, { immediate: true, offset });
+    };
+    const timers = [80, 450, 1200].map((ms) => window.setTimeout(jump, ms));
+    window.addEventListener('wheel', stop, { passive: true });
+    window.addEventListener('touchstart', stop, { passive: true });
+    window.addEventListener('keydown', stop);
+    return () => {
+      timers.forEach((t) => window.clearTimeout(t));
+      window.removeEventListener('wheel', stop);
+      window.removeEventListener('touchstart', stop);
+      window.removeEventListener('keydown', stop);
+    };
+  }, [pathname, hash, scrollTo]);
+
+  return null;
+};
+
+export const App: React.FC = () => (
+  <ThemeProvider>
+    <BrowserRouter>
+      <SmoothScrollProvider>
+        <RiftProvider>
+          <ScrollManager />
+          <div className="grain relative min-h-screen bg-night text-paper">
+            <Nav />
             <Routes>
               <Route path="/" element={<HomePage />} />
-              <Route path="/work" element={<WorkPage />} />
               <Route path="/work/:slug" element={<CaseStudyPage />} />
-              <Route path="/about" element={<AboutPage />} />
-              <Route path="/experiments" element={<ExperimentsPage />} />
-              <Route path="/contact" element={<ContactPage />} />
+              <Route path="/work" element={<Navigate to="/#work" replace />} />
+              <Route path="/about" element={<Navigate to="/#cv" replace />} />
+              <Route path="/experiments" element={<Navigate to="/#builds" replace />} />
+              <Route path="/contact" element={<Navigate to="/#contact" replace />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </div>
-          <Footer />
-        </div>
-      </Router>
-    </ThemeProvider>
-  );
-};
+          <SelectionBox />
+        </RiftProvider>
+      </SmoothScrollProvider>
+    </BrowserRouter>
+  </ThemeProvider>
+);
 
 export default App;
