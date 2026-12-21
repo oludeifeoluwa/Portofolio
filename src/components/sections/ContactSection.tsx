@@ -86,10 +86,10 @@ export const ContactSection: React.FC = () => {
           </div>
           <div className="lg:col-span-4 lg:col-start-9">
             <LiquidImage
-              src="/assets/ifeoluwa-photo.jpg"
+              src="/assets/portrait.jpg"
               alt="Portrait of Olude Ifeoluwa"
               className="aspect-[4/5] w-full max-w-[380px] rounded-[3px] lg:ml-auto"
-              imgClassName="object-[50%_22%]"
+              imgClassName="object-top"
             />
           </div>
         </div>

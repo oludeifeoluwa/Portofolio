@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { measureName, setNameFont } from './nameLayout';
 
 /*
  * One field of particles that morphs between targets: scattered dust, a name
@@ -408,21 +409,11 @@ export function buildText(
 ): { target: ParticleTarget; height: number } {
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
-  const font = (size: number) => {
-    ctx.font = `800 ${size}px Archivo, sans-serif`;
-    (ctx as CanvasRenderingContext2D & { fontStretch?: string }).fontStretch = 'expanded';
-  };
-
-  font(100);
-  const widest = Math.max(...lines.map((l) => ctx.measureText(l).width));
-  const lineFactor = 0.9;
-  const size = Math.max(24, Math.min((100 * box.width) / widest, box.maxHeight / (lines.length * lineFactor)));
-  const lineHeight = size * lineFactor;
-  const height = Math.ceil(lineHeight * lines.length + size * 0.12);
+  const { size, lineHeight, height } = measureName(lines, box);
 
   canvas.width = Math.ceil(box.width);
   canvas.height = height;
-  font(size);
+  setNameFont(ctx, size);
   ctx.fillStyle = '#fff';
   ctx.textBaseline = 'alphabetic';
   lines.forEach((line, i) => ctx.fillText(line, 0, (i + 1) * lineHeight - size * 0.08));

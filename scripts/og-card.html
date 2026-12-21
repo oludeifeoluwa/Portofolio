@@ -1,0 +1,50 @@
+<!doctype html>
+<!--
+  The 1200x630 link preview, public/assets/og-card.png. To redraw it, from the project root:
+  chrome --headless=new --allow-file-access-from-files --window-size=1200,630 --virtual-time-budget=4000 --screenshot=<absolute path>\public\assets\og-card.png <file URL of this page>
+-->
+<meta charset="utf-8" />
+<style>
+  @font-face {
+    font-family: Archivo;
+    src: url('../video/public/fonts/Archivo.ttf');
+    font-weight: 100 900;
+    font-stretch: 62% 125%;
+  }
+  html, body { margin: 0; overflow: hidden; }
+  body { width: 1200px; height: 630px; background: #10133a; color: #eef0ff; font-family: Archivo; position: relative; }
+  canvas { position: absolute; inset: 0; }
+  p { position: absolute; left: 64px; margin: 0; }
+  .line { top: 418px; width: 800px; font-size: 40px; line-height: 1.12; font-weight: 650; font-stretch: 125%; letter-spacing: -0.02em; }
+  .role { top: 536px; font-size: 24px; color: #9ea3d4; }
+</style>
+<canvas width="1200" height="630"></canvas>
+<p class="line">I turn messy data into clear dashboards and web products.</p>
+<p class="role">Data analyst and product builder, Ibadan, Nigeria</p>
+<script>
+  document.fonts.load('800 100px Archivo').then(() => {
+    const source = document.createElement('canvas');
+    source.width = 1200;
+    source.height = 630;
+    const s = source.getContext('2d');
+    s.font = '800 100px Archivo';
+    s.fontStretch = 'expanded';
+    const size = (100 * 1072) / s.measureText('IFEOLUWA').width;
+    s.font = `800 ${size}px Archivo`;
+    s.fontStretch = 'expanded';
+    s.fillText('OLUDE', 64, 64 + size * 0.74);
+    s.fillText('IFEOLUWA', 64, 64 + size * 1.62);
+    const data = s.getImageData(0, 0, 1200, 630).data;
+    const ctx = document.querySelector('canvas').getContext('2d');
+    // The name in dots, like the opening screen, with a few in the highlighter yellow.
+    let n = 0;
+    for (let y = 3; y < 630; y += 6)
+      for (let x = 3; x < 1200; x += 6) {
+        if (data[(y * 1200 + x) * 4 + 3] < 128) continue;
+        ctx.fillStyle = (n++ * 7919) % 23 === 0 ? '#ffe14d' : '#eef0ff';
+        ctx.beginPath();
+        ctx.arc(x, y, 2.5, 0, 7);
+        ctx.fill();
+      }
+  });
+</script>

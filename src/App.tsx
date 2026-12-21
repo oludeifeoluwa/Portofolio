@@ -24,8 +24,9 @@ const ScrollManager: React.FC = () => {
     }
     const id = decodeURIComponent(hash.slice(1));
     const offset = id === 'work' ? 0 : -24;
-    // Images and fonts can still move the target after the first jump, so
-    // settle on it again a couple of times unless the visitor starts scrolling.
+    // Images, fonts and the dashboards can still move the target after the first
+    // jump, so settle on it again whenever the page changes height in the first
+    // few seconds, unless the visitor starts scrolling.
     let touched = false;
     const stop = () => (touched = true);
     const jump = () => {
@@ -33,14 +34,20 @@ const ScrollManager: React.FC = () => {
       if (el && !touched) scrollTo(el, { immediate: true, offset });
     };
     const timers = [80, 450, 1200].map((ms) => window.setTimeout(jump, ms));
+    const resize = new ResizeObserver(jump);
+    resize.observe(document.body);
+    timers.push(window.setTimeout(() => resize.disconnect(), 6000));
     window.addEventListener('wheel', stop, { passive: true });
     window.addEventListener('touchstart', stop, { passive: true });
     window.addEventListener('keydown', stop);
+    window.addEventListener('pointerdown', stop);
     return () => {
       timers.forEach((t) => window.clearTimeout(t));
+      resize.disconnect();
       window.removeEventListener('wheel', stop);
       window.removeEventListener('touchstart', stop);
       window.removeEventListener('keydown', stop);
+      window.removeEventListener('pointerdown', stop);
     };
   }, [pathname, hash, scrollTo]);
 

@@ -6,7 +6,11 @@ import { prefersReducedMotion, useSmoothScroll } from '../../lib/smoothScroll';
 import { useThemeChange } from '../../lib/theme';
 import { RiftLink } from '../motion/RiftTransition';
 import { KineticLetters, KineticWords } from '../motion/KineticText';
-import { buildDust, buildImage, buildText, ParticleEngine, ParticleTarget, readStagePalette, Rect } from './particles';
+import { measureName } from './nameLayout';
+import type { ParticleEngine, ParticleTarget, Rect } from './particles';
+
+// three.js is most of the site's JavaScript, so it loads beside the page rather than in front of it.
+type ParticleModule = typeof import('./particles');
 
 const HERO_LENGTH = 0.6; // viewport heights of scroll spent on the opening screen
 const NAME_LINES = ['OLUDE', 'IFEOLUWA'];
@@ -97,6 +101,7 @@ export const WorkStage: React.FC = () => {
   const stickyRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const engineRef = useRef<ParticleEngine | null>(null);
+  const particlesRef = useRef<ParticleModule | null>(null);
   const stepRef = useRef(0);
   const introRef = useRef(false);
   // Rebuilds whatever the dots currently show, in the current theme's colours.
@@ -109,7 +114,7 @@ export const WorkStage: React.FC = () => {
   const [settledStep, setSettledStep] = useState(-1);
   const [engineState, setEngineState] = useState<'pending' | 'ready' | 'failed'>('pending');
   const [fontReady, setFontReady] = useState(false);
-  const [nameHeight, setNameHeight] = useState(0);
+  const [copyReady, setCopyReady] = useState(false);
   const [images, setImages] = useState<(HTMLImageElement | null)[]>(() => projects.map(() => null));
 
   const { scrollYProgress } = useScroll({ target: containerRef, offset: ['start start', 'end end'] });
@@ -154,10 +159,16 @@ export const WorkStage: React.FC = () => {
 
   useEffect(() => {
     let cancelled = false;
+    // Don't hold the opening copy back for a slow font.
+    const copyTimer = window.setTimeout(() => setCopyReady(true), 900);
     document.fonts
       .load('800 100px Archivo', NAME_LINES.join(''))
       .catch(() => undefined)
-      .then(() => !cancelled && setFontReady(true));
+      .then(() => {
+        if (cancelled) return;
+        setFontReady(true);
+        setCopyReady(true);
+      });
     projects.forEach((project, i) => {
       if (!project.heroImage) return;
       const img = new Image();
@@ -176,6 +187,7 @@ export const WorkStage: React.FC = () => {
     });
     return () => {
       cancelled = true;
+      window.clearTimeout(copyTimer);
     };
   }, [projects]);
 
@@ -183,27 +195,34 @@ export const WorkStage: React.FC = () => {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    let engine: ParticleEngine;
-    try {
-      engine = new ParticleEngine(canvas, window.innerWidth < 820 ? 7000 : 14000, reduced);
-    } catch {
-      setEngineState('failed');
-      return;
-    }
-    engine.onSettled = () => setSettledStep(stepRef.current);
-    engineRef.current = engine;
-    setEngineState('ready');
+    let cancelled = false;
+    let engine: ParticleEngine | null = null;
+    let io: IntersectionObserver | null = null;
+    import('./particles')
+      .then((particles) => {
+        if (cancelled) return;
+        const created = new particles.ParticleEngine(canvas, window.innerWidth < 820 ? 7000 : 14000, reduced);
+        engine = created;
+        created.onSettled = () => setSettledStep(stepRef.current);
+        particlesRef.current = particles;
+        engineRef.current = created;
+        setEngineState('ready');
 
-    // Only animate while the stage is on screen.
-    const io = new IntersectionObserver(([entry]) => {
-      if (reduced) return;
-      if (entry.isIntersecting) engine.start();
-      else engine.stop();
-    });
-    if (containerRef.current) io.observe(containerRef.current);
+        // Only animate while the stage is on screen.
+        io = new IntersectionObserver(([entry]) => {
+          if (reduced) return;
+          if (entry.isIntersecting) created.start();
+          else created.stop();
+        });
+        if (containerRef.current) io.observe(containerRef.current);
+      })
+      .catch(() => {
+        if (!cancelled) setEngineState('failed');
+      });
     return () => {
-      io.disconnect();
-      engine.dispose();
+      cancelled = true;
+      io?.disconnect();
+      engine?.dispose();
       engineRef.current = null;
     };
   }, [reduced]);
@@ -214,16 +233,18 @@ export const WorkStage: React.FC = () => {
 
   const layout = useMemo(() => (size.w ? getLayout(size.w, size.h) : null), [size.w, size.h]);
   const stepImage = step > 0 ? images[step - 1] : null;
+  // fontReady is a dependency because the measurement changes once Archivo arrives.
+  const nameHeight = useMemo(() => (layout ? measureName(NAME_LINES, layout.name).height : 0), [layout, fontReady]);
 
   // Morph to whatever the current step shows.
   useEffect(() => {
     const engine = engineRef.current;
-    if (!engine || engineState !== 'ready' || !layout || !fontReady) return;
+    const particles = particlesRef.current;
+    if (!engine || !particles || engineState !== 'ready' || !layout || !fontReady) return;
+    const { buildDust, buildImage, buildText } = particles;
     let target;
     if (step === 0) {
-      const built = buildText(NAME_LINES, layout.name, engine.count, size.w, size.h);
-      setNameHeight(built.height);
-      target = built.target;
+      target = buildText(NAME_LINES, layout.name, engine.count, size.w, size.h).target;
       rebuildRef.current = () => buildText(NAME_LINES, layout.name, engine.count, size.w, size.h).target;
     } else {
       if (!stepImage) return;
@@ -245,17 +266,13 @@ export const WorkStage: React.FC = () => {
   useThemeChange(
     useCallback(() => {
       const engine = engineRef.current;
-      if (!engine) return;
-      engine.setAccent(readStagePalette().accent);
+      const particles = particlesRef.current;
+      if (!engine || !particles) return;
+      engine.setAccent(particles.readStagePalette().accent);
       const rebuild = rebuildRef.current;
       if (rebuild) engine.set(rebuild());
     }, []),
   );
-
-  // Name height is needed for layout even when particles are unavailable.
-  useEffect(() => {
-    if (engineState === 'failed' && layout) setNameHeight(layout.name.maxHeight);
-  }, [engineState, layout]);
 
   const onPointer = (e: React.PointerEvent, inside: boolean) => {
     const el = stickyRef.current;
@@ -324,7 +341,7 @@ export const WorkStage: React.FC = () => {
 
         {/* Opening copy */}
         <AnimatePresence>
-          {step === 0 && layout && nameHeight > 0 && (
+          {step === 0 && layout && copyReady && (
             <motion.div
               key="hero"
               className="absolute"
@@ -338,7 +355,7 @@ export const WorkStage: React.FC = () => {
               initial="hidden"
               animate="visible"
               exit="exit"
-              variants={{ visible: { transition: { delayChildren: 0.9 } } }}
+              variants={{ visible: { transition: { delayChildren: 0.15 } } }}
             >
               <motion.p
                 className="display-wide text-paper max-w-[24ch]"
@@ -414,6 +431,7 @@ export const WorkStage: React.FC = () => {
         {/* Progress through the projects */}
         <motion.nav
           aria-label="Projects"
+          initial={false}
           className="absolute bottom-0 inset-x-0 wrap pb-5 sm:pb-8 flex gap-5 sm:gap-8 overflow-x-auto"
           animate={{ opacity: step > 0 ? 1 : 0, y: step > 0 ? 0 : 20 }}
           transition={{ duration: 0.6, ease: EASE_OUT }}

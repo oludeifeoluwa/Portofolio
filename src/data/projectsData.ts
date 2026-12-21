@@ -4,7 +4,7 @@ export const FEATURED_PROJECTS: Project[] = [
   {
     title: 'WorkNest',
     slug: 'worknest',
-    tagline: 'Workflow-first organizational digital workspace built for high-accountability project execution.',
+    tagline: 'A team workspace where a task is only done once there is proof attached and someone has reviewed it.',
     category: 'Product Design · Full Stack · AI · Firebase',
     year: '2026',
     role: 'Lead Product Designer & Full-Stack Engineer',
@@ -43,7 +43,7 @@ export const FEATURED_PROJECTS: Project[] = [
     engineeringDetails: [
       'State management built with custom React hooks synchronized to Firestore listeners.',
       'Express backend server handling API endpoints and proxying Gemini AI Studio requests securely.',
-      'WebRTC peer connections for zero-latency voice waveform and audio calls.',
+      'WebRTC peer connections for audio calls, with a live voice waveform.',
     ],
     architectureDiagram: `USER / ELECTRON APP
    ↓
@@ -71,7 +71,7 @@ FIREBASE DB   GEMINI AI API   WEBRTC CALLS`,
   {
     title: 'CampusPay',
     slug: 'campuspay',
-    tagline: 'Student digital wallet and campus payment infrastructure for streamlined transactions.',
+    tagline: 'A campus wallet for paying fees, merchants and friends, with QR codes for paying at the counter.',
     category: 'Product Design · Full Stack · API Architecture · Wallet',
     year: '2026',
     role: 'Frontend & API Integration Engineer',
@@ -125,7 +125,7 @@ AUTH    WALLET DB    PAYMENT LOGS`,
   {
     title: 'Dwell & Decor',
     slug: 'dwell-and-decor',
-    tagline: 'Student-focused room decoration e-commerce platform featuring an AI Decor Advisor.',
+    tagline: 'A room decor shop for students, with an AI advisor that recommends pieces from the catalogue.',
     category: 'Product Design · Full Stack · AI Integration · E-Commerce',
     year: '2026',
     role: 'Full-Stack Developer & UX Designer',
@@ -167,13 +167,13 @@ GEMINI AI (Decor Advisor) + jsPDF (Receipt Generation)`,
     ],
     solutionSummary: `Dwell & Decor connects product discovery with AI-assisted interior planning, helping students furnish their living spaces with confidence.`,
     lessonsLearned: [
-      'E-commerce experiences are vastly improved when AI acts as an contextual advisor rather than a generic chatbot.',
+      'E-commerce experiences are vastly improved when AI acts as a contextual advisor rather than a generic chatbot.',
     ],
   },
   {
     title: 'ClearFlow',
     slug: 'clearflow',
-    tagline: 'Online student clearance system that replaces paper forms with staged office approvals and verifiable certificates.',
+    tagline: 'Graduation clearance without the paper form: offices approve online, and anyone can verify the certificate.',
     category: 'Full Stack · Workflow Systems · Security · Python',
     year: '2026',
     role: 'Full-Stack Engineer',
@@ -236,7 +236,7 @@ SQLALCHEMY DB  EMAIL (SMTP)   QR + HMAC SEAL
         resolution: 'Stored uploads in the database rather than on the ephemeral filesystem.',
       },
     ],
-    solutionSummary: `ClearFlow turns a week of queueing into one online application that every office processes in order, with a full audit trail and a certificate anyone can verify.`,
+    solutionSummary: `ClearFlow turns the walk from office to office into one online application that every office processes in order, with a full audit trail and a certificate anyone can verify.`,
     lessonsLearned: [
       'In approval workflows, clear rejection reasons and easy resubmission matter as much as the happy path.',
       'Security for a records system is many small layers: hashing, CSRF, upload checks, scoped access and audit logs together.',
