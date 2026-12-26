@@ -176,7 +176,7 @@ const Block: React.FC<{ id: string; title: string; children: React.ReactNode }> 
 );
 
 const NotFound: React.FC = () => (
-  <main className="wrap flex min-h-[80svh] flex-col items-start justify-center gap-6 pt-32">
+  <main className="panel wrap flex min-h-[80svh] flex-col items-start justify-center gap-6 pt-32">
     <h1 className="display text-paper" style={{ fontSize: 'clamp(44px, 8vw, 120px)' }}>
       No case study here
     </h1>
@@ -239,7 +239,7 @@ export const CaseStudyPage: React.FC = () => {
 
   return (
     <main>
-      <article>
+      <article className="panel">
         {/* Title */}
         <header className="wrap pt-32 sm:pt-40">
           <RiftLink to="/#work" label="Selected work" className="btn-line" data-cell>
@@ -248,7 +248,7 @@ export const CaseStudyPage: React.FC = () => {
           <motion.h1
             key={project.slug}
             className="display mt-8 text-paper"
-            style={{ fontSize: 'clamp(44px, 11.5vw, 200px)' }}
+            style={{ fontSize: 'clamp(42px, 9vw, 150px)' }}
             initial="hidden"
             animate="visible"
             variants={{ visible: { transition: { delayChildren: 0.15 } } }}
@@ -398,12 +398,12 @@ export const CaseStudyPage: React.FC = () => {
         label={next.title}
         data-cell
         data-cell-pad="0"
-        className="group relative block overflow-hidden border-t border-rule"
+        className="panel panel-ink group block"
       >
         <div className="wrap grid items-center gap-10 py-20 sm:py-28 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <p className="label">Next project</p>
-            <p className="display mt-3 text-paper transition-colors duration-500 group-hover:text-accent" style={{ fontSize: 'clamp(44px, 9vw, 160px)' }}>
+            <p className="display mt-3 text-paper transition-colors duration-500 group-hover:text-accent" style={{ fontSize: 'clamp(40px, 7vw, 120px)' }}>
               {next.title}
             </p>
             <p className="mt-4 max-w-[44ch] text-haze">{next.tagline}</p>

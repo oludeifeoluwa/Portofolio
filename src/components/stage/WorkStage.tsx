@@ -18,34 +18,53 @@ const EASE_OUT: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 interface Layout {
   mobile: boolean;
+  /** A small screen that is also short: the project copy is trimmed to fit. */
+  compact: boolean;
   pad: number;
+  title: number | string;
   name: { x: number; y: number; width: number; maxHeight: number };
   image: (aspect: number) => Rect;
 }
 
 function getLayout(w: number, h: number): Layout {
-  const mobile = w < 820;
+  // Phones held sideways get the two-column layout too.
+  const mobile = w < 820 && !(w >= 560 && w > h * 1.3);
   const pad = mobile ? 20 : Math.max(28, Math.round(w * 0.045));
   if (mobile) {
+    const inner = w - pad * 2;
+    const compact = h < 620;
+    const title = Math.min(compact ? 34 : 42, Math.floor(inner / 8.8)); // the longest title stays on one line
+    // Room the copy and the project names need, so the picture takes only what is left.
+    const taglineLines = Math.ceil(780 / (compact ? inner : Math.min(inner, 340)));
+    const buttons = inner < 340 ? 114 : 60;
+    const copy = compact ? 18 + 8 + title + 10 + taglineLines * 23 + 14 + buttons : 18 + 12 + title + 16 + taglineLines * 26 + 32 + 20 + 20 + buttons;
+    const top = compact ? 68 : 84;
+    const gap = compact ? 14 : 22;
+    const room = Math.max(60, h - top - gap - copy - 62);
     return {
       mobile,
+      compact,
       pad,
+      title,
       name: { x: pad, y: Math.max(92, h * 0.13), width: w - pad * 2, maxHeight: h * 0.22 },
       image: (aspect) => {
-        const iw = w - pad * 2;
-        return { x: pad, y: 84, w: iw, h: Math.round(iw * aspect) };
+        const iw = Math.min(inner, room / aspect);
+        return { x: pad, y: top, w: Math.round(iw), h: Math.round(iw * aspect) };
       },
     };
   }
+  const compact = h < 480;
   return {
     mobile,
+    compact,
     pad,
-    name: { x: pad, y: Math.max(100, h * 0.15), width: w - pad * 2, maxHeight: h * 0.42 },
+    title: compact ? 30 : 'clamp(36px, 3.7vw, 56px)',
+    name: { x: pad, y: compact ? 74 : Math.max(100, h * 0.17), width: w - pad * 2, maxHeight: h * (compact ? 0.3 : 0.44) },
     image: (aspect) => {
-      const x = Math.round(w * 0.43);
+      const x = Math.round(w * (compact ? 0.43 : 0.37));
       let iw = w - x - pad;
       let ih = iw * aspect;
-      const maxH = h - 220;
+      const maxH = h - (compact ? 150 : 200);
       if (ih > maxH) {
         iw = maxH / aspect;
         ih = maxH;
@@ -287,7 +306,7 @@ export const WorkStage: React.FC = () => {
     const sticky = stickyRef.current;
     if (!container || !sticky) return;
     const top = container.getBoundingClientRect().top + window.scrollY;
-    scrollTo(top + (starts[target] + 0.04) * sticky.clientHeight, { duration: 1.4 });
+    scrollTo(top + (starts[target] + 0.04) * window.innerHeight, { duration: 1.4 });
   };
 
   const project = step > 0 ? projects[step - 1] : null;
@@ -299,7 +318,7 @@ export const WorkStage: React.FC = () => {
     <section
       ref={containerRef}
       aria-label="Introduction and selected work"
-      className="relative"
+      className="relative pt-[var(--gap)]"
       style={{ height: `${(total + 1) * 100}svh` }}
     >
       <div id="work" className="absolute left-0 w-px h-px" style={{ top: `${(starts[1] + 0.04) * 100}svh` }} />
@@ -315,7 +334,7 @@ export const WorkStage: React.FC = () => {
 
       <div
         ref={stickyRef}
-        className="sticky top-0 h-[100svh] w-full overflow-hidden"
+        className="panel !sticky top-[var(--gap)] !my-0 h-[calc(100svh-2*var(--gap))] !overflow-hidden"
         onPointerMove={(e) => onPointer(e, true)}
         onPointerLeave={(e) => onPointer(e, false)}
       >
@@ -348,7 +367,8 @@ export const WorkStage: React.FC = () => {
               style={{
                 left: layout.pad,
                 right: layout.pad,
-                top: layout.name.y + nameHeight + (layout.mobile ? 22 : Math.max(28, size.h * 0.05)),
+                // Phones read straight down; wider screens keep the words along the bottom edge.
+                ...(layout.mobile ? { top: layout.name.y + nameHeight + 28 } : { bottom: layout.compact ? 20 : 40 }),
                 opacity: heroOpacity,
                 y: heroY,
               }}
@@ -357,26 +377,26 @@ export const WorkStage: React.FC = () => {
               exit="exit"
               variants={{ visible: { transition: { delayChildren: 0.15 } } }}
             >
-              <motion.p
-                className="display-wide text-paper max-w-[24ch]"
-                style={{ fontSize: layout.mobile ? 24 : 'clamp(26px, 2.6vw, 40px)' }}
-                variants={panelVariants}
-              >
-                <KineticWords text="I turn messy data into clear dashboards, and ideas into web products people use." />
-              </motion.p>
-              <motion.div variants={panelVariants} className="mt-5 sm:mt-7 flex flex-col sm:flex-row sm:items-center gap-5 sm:gap-10">
-                <motion.p variants={lineVariants} className="text-haze max-w-[42ch] text-[15px] sm:text-base leading-relaxed">
-                  Software engineering student at {PROFILE.university} in {PROFILE.location}. Open to work.
+              <div className={layout.mobile ? '' : 'grid grid-cols-[1fr_auto_1fr] items-end gap-8'}>
+                <motion.p
+                  className="display-wide text-paper max-w-[22ch]"
+                  style={{ fontSize: layout.mobile ? 26 : layout.compact ? 18 : 'clamp(22px, 2.3vw, 36px)' }}
+                  variants={panelVariants}
+                >
+                  <KineticWords text="I turn messy data into clear dashboards, and ideas into web products people use." />
                 </motion.p>
-                <motion.div variants={lineVariants} className="flex items-center gap-6">
-                  <button data-cell className="btn-signal cursor-pointer" onClick={() => jumpTo(1)}>
+                <motion.div variants={lineVariants} className={layout.mobile ? 'mt-7' : ''}>
+                  <button data-cell className="btn-signal cursor-pointer whitespace-nowrap" onClick={() => jumpTo(1)}>
                     See my work
                   </button>
-                  <a data-cell className="btn-line" href={PROFILE.cvUrl} download="Olude_Ifeoluwa_CV.pdf">
-                    Download CV
-                  </a>
                 </motion.div>
-              </motion.div>
+                <motion.p
+                  variants={lineVariants}
+                  className={`text-haze max-w-[30ch] text-[15px] leading-relaxed ${layout.mobile ? 'mt-7' : 'justify-self-end'}`}
+                >
+                  Software engineering student in {PROFILE.location}. Open to work.
+                </motion.p>
+              </div>
             </motion.div>
           )}
         </AnimatePresence>
@@ -389,7 +409,7 @@ export const WorkStage: React.FC = () => {
               className="absolute"
               style={
                 layout.mobile
-                  ? { left: layout.pad, right: layout.pad, top: imageRect.y + imageRect.h + 22 }
+                  ? { left: layout.pad, right: layout.pad, top: imageRect.y + imageRect.h + (layout.compact ? 14 : 22) }
                   : { left: layout.pad, width: imageRect.x - layout.pad - 48, top: '50%', y: '-50%' }
               }
               initial="hidden"
@@ -400,21 +420,18 @@ export const WorkStage: React.FC = () => {
               <motion.p variants={lineVariants} className="label">
                 Selected work, {step} of {projects.length}
               </motion.p>
-              <h2 className="display mt-3 text-paper" style={{ fontSize: layout.mobile ? 42 : 'clamp(44px, 4.8vw, 88px)' }}>
+              <h2 className={`display text-paper ${layout.compact ? 'mt-2' : 'mt-3'}`} style={{ fontSize: layout.title }}>
                 <KineticLetters text={project.title} />
               </h2>
-              <motion.p variants={lineVariants} className="mt-4 sm:mt-6 text-paper/85 text-[16px] sm:text-lg leading-relaxed max-w-[38ch]">
+              <motion.p variants={lineVariants} className={`text-paper/85 ${layout.compact ? 'mt-2.5 text-[15px] leading-normal' : layout.mobile ? 'mt-4 max-w-[38ch] text-[16px] leading-relaxed' : 'mt-6 max-w-[38ch] text-lg leading-relaxed'}`}>
                 {project.tagline}
               </motion.p>
-              <motion.p variants={lineVariants} className="mt-3 text-haze text-sm">
-                {project.role}, {project.year}
-              </motion.p>
-              {!layout.mobile && (
-                <motion.p variants={lineVariants} className="mt-1 text-haze text-sm">
-                  {project.technologies.slice(0, 5).join(', ')}
+              {!layout.compact && (
+                <motion.p variants={lineVariants} className="mt-3 text-haze text-sm">
+                  {project.role}, {project.year}
                 </motion.p>
               )}
-              <motion.div variants={lineVariants} className="mt-5 sm:mt-8 flex flex-wrap items-center gap-x-6 gap-y-2">
+              <motion.div variants={lineVariants} className={`flex flex-wrap items-center gap-x-6 gap-y-2 ${layout.compact ? 'mt-3.5' : layout.mobile ? 'mt-5' : 'mt-8'}`}>
                 <RiftLink data-cell to={`/work/${project.slug}`} label={project.title} className="btn-signal">
                   Read the case study
                 </RiftLink>
@@ -432,7 +449,7 @@ export const WorkStage: React.FC = () => {
         <motion.nav
           aria-label="Projects"
           initial={false}
-          className="absolute bottom-0 inset-x-0 wrap pb-5 sm:pb-8 flex gap-5 sm:gap-8 overflow-x-auto"
+          className={`absolute bottom-0 inset-x-0 wrap pb-5 sm:pb-8 gap-5 sm:gap-8 overflow-x-auto ${layout?.compact && !layout.mobile ? 'hidden' : 'flex'}`}
           animate={{ opacity: step > 0 ? 1 : 0, y: step > 0 ? 0 : 20 }}
           transition={{ duration: 0.6, ease: EASE_OUT }}
           style={{ pointerEvents: step > 0 ? 'auto' : 'none' }}
@@ -450,17 +467,6 @@ export const WorkStage: React.FC = () => {
           ))}
         </motion.nav>
 
-        {/* Scroll cue on the opening screen */}
-        <motion.div
-          aria-hidden="true"
-          className="absolute right-[clamp(20px,4.5vw,72px)] bottom-6 sm:bottom-9 hidden sm:flex items-center gap-3 text-haze text-sm"
-          animate={{ opacity: step === 0 ? 1 : 0 }}
-        >
-          <span>Scroll</span>
-          <span className="relative block h-12 w-[2px] bg-rule overflow-hidden">
-            <span className="absolute left-0 top-0 h-4 w-full bg-accent animate-[cue_1.8s_cubic-bezier(0.76,0,0.24,1)_infinite]" />
-          </span>
-        </motion.div>
       </div>
     </section>
   );
@@ -492,7 +498,7 @@ const ProjectImage: React.FC<{ rect: Rect; show: boolean; slug: string; title: s
         transition={{ duration: show ? 1 : 0.3, ease: [0.76, 0, 0.24, 1] }}
       >
         <RiftLink to={`/work/${slug}`} label={title} aria-label={`Read the ${title} case study`} className="block h-full w-full">
-          <img src={src} alt="" className="lens-image h-full w-full object-cover rounded-[4px] shadow-[0_30px_80px_-30px_var(--shadow-deep)]" draggable={false} />
+          <img src={src} alt="" className="lens-image h-full w-full object-cover rounded-[16px] shadow-[0_40px_90px_-50px_var(--shadow-deep)]" draggable={false} />
         </RiftLink>
       </motion.div>
       <motion.span

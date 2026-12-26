@@ -368,16 +368,15 @@ export function readStagePalette(): StagePalette {
 
 /* ---------------- Target builders ---------------- */
 
-/** Fill particles from `start` onward with faint dust spread across the stage. */
-function fillDust(t: ParticleTarget, start: number, w: number, h: number, palette: StagePalette) {
-  const { stage, soft, light } = palette;
+/** Park particles from `start` onward across the stage. Only a few show; the rest take the page colour and wait for the next shape. */
+function fillDust(t: ParticleTarget, start: number, w: number, h: number, palette: StagePalette, visible = 0.02) {
+  const { stage, soft } = palette;
   for (let i = start; i < t.sizes.length; i++) {
     t.positions[i * 3] = (Math.random() - 0.5) * w * 1.05;
     t.positions[i * 3 + 1] = (Math.random() - 0.5) * h * 1.05;
     t.positions[i * 3 + 2] = 0;
-    const dim = 0.25 + Math.random() * 0.25;
-    // Dark: dim specks of the secondary colour. Light: the same, faded into the paper.
-    for (let k = 0; k < 3; k++) t.colors[i * 3 + k] = light ? stage[k] + (soft[k] - stage[k]) * dim : soft[k] * dim;
+    const dim = Math.random() < visible ? 0.25 + Math.random() * 0.25 : 0;
+    for (let k = 0; k < 3; k++) t.colors[i * 3 + k] = stage[k] + (soft[k] - stage[k]) * dim;
     t.sizes[i] = 0.9 + Math.random() * 1.1;
   }
 }
@@ -391,7 +390,7 @@ function shuffleInPlace<T>(items: T[]) {
 
 export function buildDust(count: number, w: number, h: number, palette = readStagePalette()): ParticleTarget {
   const t = allocate(count);
-  fillDust(t, 0, w, h, palette);
+  fillDust(t, 0, w, h, palette, 1);
   return t;
 }
 

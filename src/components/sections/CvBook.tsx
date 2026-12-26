@@ -246,10 +246,10 @@ export const CvBook: React.FC = () => {
         : `${PAGE_NAMES[flipped * 2 - 1]} and ${PAGE_NAMES[flipped * 2]}`;
 
   return (
-    <section id="cv" aria-labelledby="cv-heading" className="relative py-24 sm:py-36">
+    <section id="cv" aria-labelledby="cv-heading" className="panel py-24 sm:py-36">
       <div className="wrap">
         <div className="grid gap-6 lg:grid-cols-12 lg:items-end mb-12 sm:mb-16">
-          <RevealHeading id="cv-heading" text="Curriculum vitae" className="text-paper lg:col-span-7" style={{ fontSize: 'clamp(40px, 6vw, 100px)' }} />
+          <RevealHeading id="cv-heading" text="Curriculum vitae" className="text-paper lg:col-span-7" />
           <p className="text-haze leading-relaxed max-w-[44ch] lg:col-span-5">
             Turn the pages here, or take the PDF. Click a page or use the arrow keys.
           </p>

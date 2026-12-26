@@ -32,12 +32,12 @@ const Workbooks: React.FC = () => {
   };
 
   return (
-    <div className="wrap relative pb-28 sm:pb-40">
+    <div className="panel wrap pb-24 pt-12 sm:pb-36 sm:pt-20">
       <Findings onInspect={inspect} />
 
       <div className="grid gap-8 lg:grid-cols-12 lg:items-end mb-10 sm:mb-14">
         <div className="lg:col-span-7">
-          <RevealHeading text="Explore the workbooks" className="text-paper" style={{ fontSize: 'clamp(34px, 4.4vw, 68px)' }} />
+          <RevealHeading text="Explore the workbooks" className="text-paper" />
           <p className="mt-5 text-haze max-w-[52ch] leading-relaxed">
             Both dashboards run on the cleaned data from the original Excel files. Filter them, search the rows, or download the workbook.
           </p>
@@ -52,11 +52,11 @@ const Workbooks: React.FC = () => {
                 data-cell-pad="3"
                 aria-pressed={active}
                 onClick={() => setWorkbook(item.id)}
-                className={`relative text-left px-5 py-4 rounded-[3px] border transition-colors duration-300 cursor-pointer sm:max-w-[250px] ${
-                  active ? 'border-accent bg-deep' : 'border-rule hover:border-haze'
+                className={`relative text-left px-5 py-4 rounded-[14px] border transition-colors duration-300 cursor-pointer sm:max-w-[250px] ${
+                  active ? 'border-transparent bg-deep' : 'border-transparent hover:bg-deep'
                 }`}
               >
-                <span className={`block font-semibold ${active ? 'text-accent' : 'text-paper'}`}>{item.name}</span>
+                <span className={`block font-semibold ${active ? 'text-paper' : 'text-haze'}`}>{item.name}</span>
                 <span className="mt-1 block text-[13px] leading-snug text-haze">{item.detail}</span>
               </button>
             );

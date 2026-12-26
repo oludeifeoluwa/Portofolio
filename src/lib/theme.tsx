@@ -5,7 +5,7 @@ import { prefersReducedMotion } from './smoothScroll';
 export type Theme = 'light' | 'dark';
 
 const STORAGE_KEY = 'portfolio-theme';
-const BROWSER_COLOR: Record<Theme, string> = { dark: '#10133a', light: '#f3f3f8' };
+const BROWSER_COLOR: Record<Theme, string> = { dark: '#0e112f', light: '#eff2f5' };
 
 /** The theme index.html already put on <html> before the first paint. */
 export const currentTheme = (): Theme => (document.documentElement.classList.contains('dark') ? 'dark' : 'light');

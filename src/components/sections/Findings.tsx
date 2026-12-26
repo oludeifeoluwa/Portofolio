@@ -94,7 +94,6 @@ export const Findings: React.FC<{ onInspect: (preset: BootcampPreset) => void }>
         id="findings-heading"
         text="Deep discounts cost Abuja its margin"
         className="text-paper max-w-[17ch]"
-        style={{ fontSize: 'clamp(36px, 5.2vw, 84px)' }}
       />
 
       <div className="mt-10 grid gap-12 sm:mt-14 lg:grid-cols-12 lg:gap-10">
@@ -159,7 +158,7 @@ export const Findings: React.FC<{ onInspect: (preset: BootcampPreset) => void }>
         </figure>
       </div>
 
-      <div className="mt-16 grid gap-6 border-t border-rule pt-8 sm:mt-20 lg:grid-cols-12 lg:gap-10">
+      <div className="mt-20 grid gap-6 sm:mt-28 lg:grid-cols-12 lg:gap-10">
         <h3 className="display-wide max-w-[20ch] text-paper lg:col-span-5" style={{ fontSize: 'clamp(24px, 2.4vw, 36px)' }}>
           Smartphones carry the sales
         </h3>

@@ -118,14 +118,13 @@ export const Recognition: React.FC = () => {
   const current = ordered[0];
 
   return (
-    <section id="recognition" aria-labelledby="recognition-heading" className="relative py-24 sm:py-36 overflow-x-clip">
+    <section id="recognition" aria-labelledby="recognition-heading" className="panel py-24 sm:py-36">
       <div className="wrap">
         <div className="grid gap-6 lg:grid-cols-12 lg:items-end mb-12 sm:mb-16">
           <RevealHeading
             id="recognition-heading"
             text="Third place at Hackton 1.0"
             className="text-paper lg:col-span-7"
-            style={{ fontSize: 'clamp(40px, 6vw, 100px)' }}
           />
           <p className="text-haze leading-relaxed max-w-[52ch] lg:col-span-5">
             In August 2026 the WorkNest team presented at Hackton 1.0, run by the Oyo State Bureau of ICT and Digital Development for
@@ -147,7 +146,7 @@ export const Recognition: React.FC = () => {
                     tileRefs.current[originalIndex] = el;
                   }}
                   transition={{ layout: { duration: 0.8, ease: [0.76, 0, 0.24, 1] } }}
-                  className={`relative overflow-hidden rounded-[3px] ${isFeatured ? '' : 'aspect-[4/3] lg:aspect-auto'} ${SPANS[index]} ${
+                  className={`relative overflow-hidden rounded-[14px] ${isFeatured ? '' : 'aspect-[4/3] lg:aspect-auto'} ${SPANS[index]} ${
                     tile.document ? 'bg-sheet' : 'bg-deep'
                   }`}
                   style={{ zIndex: isFeatured ? 2 : 1 }}
@@ -170,7 +169,7 @@ export const Recognition: React.FC = () => {
                       draggable={false}
                       className={`absolute inset-0 h-full w-full transition-[filter,transform] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                         tile.document ? 'object-contain p-[6%]' : 'object-cover'
-                      } ${isFeatured ? '' : 'grayscale-[0.55] group-hover:grayscale-0 group-hover:scale-[1.04]'}`}
+                      } ${isFeatured ? '' : 'group-hover:scale-[1.03]'}`}
                     />
                   </button>
                 </motion.li>

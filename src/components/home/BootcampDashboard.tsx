@@ -6,7 +6,7 @@ type SalesRow = typeof source.rows[number];
 const money = (value: number) => new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', maximumFractionDigits: 0 }).format(value);
 const shortMoney = (value: number) => value >= 1e6 ? `₦${(value / 1e6).toFixed(2)}m` : value >= 1e3 ? `₦${(value / 1e3).toFixed(1)}k` : money(value);
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'];
-const colors = ['#10b981', '#60a5fa', '#a78bfa', '#f69251', '#22d3ee'];
+const colors = ['#353ca6', '#5c63c2', '#8288d6', '#a6abe4', '#c3c7ef'];
 const total = (rows: SalesRow[], field: 'revenue' | 'profit' | 'units') => rows.reduce((sum, row) => sum + row[field], 0);
 function group(rows: SalesRow[], field: 'state' | 'category' | 'channel') {
   const values = new Map<string, number>();
@@ -77,7 +77,7 @@ export const BootcampDashboard: React.FC<{ preset?: BootcampPreset }> = ({ prese
     </div>
     <div className="analytics-shell">
       <div className="p-5 sm:p-7 border-b border-line bg-inset flex flex-wrap justify-between items-center gap-4">
-        <div className="flex items-center gap-3"><div className="p-3 rounded-xl bg-emerald-100 dark:bg-emerald-400/10 text-emerald-700 dark:text-emerald-400"><FileSpreadsheet size={23} /></div><div><h3 className="text-lg font-semibold text-ink">Retail performance</h3><p className="text-xs text-muted mt-1">January – August 2026 · NGN</p></div></div>
+        <div className="flex items-center gap-3"><div className="p-3 rounded-xl bg-elevated text-ink"><FileSpreadsheet size={23} /></div><div><h3 className="text-lg font-semibold text-ink">Retail performance</h3><p className="text-xs text-muted mt-1">January – August 2026 · NGN</p></div></div>
         <div className="flex flex-wrap gap-1" aria-label="Workbook views">{(['dashboard', 'data', 'process'] as const).map(tab => <button key={tab} className="analytics-tab text-xs font-medium" aria-pressed={view === tab} onClick={() => setView(tab)}>{tab === 'dashboard' ? 'Dashboard' : tab === 'data' ? 'Explore data' : 'Behind the analysis'}</button>)}</div>
       </div>
       <div className="p-4 sm:p-7 space-y-6">
@@ -93,11 +93,11 @@ export const BootcampDashboard: React.FC<{ preset?: BootcampPreset }> = ({ prese
             {label:'Gross profit', value:shortMoney(profit), detail:money(profit), icon:TrendingUp},
             {label:'Gross margin', value:revenue ? `${(profit / revenue * 100).toFixed(1)}%` : '—', detail:'Gross profit / calculated sales', icon:BarChart3},
             {label:'Return rate', value:rows.length ? `${(returns / rows.length * 100).toFixed(1)}%` : '—', detail:`${returns} flagged transactions`, icon:ArrowUpRight},
-          ].map(card => <div className="analytics-card !p-4 sm:!p-5" key={card.label}><div className="flex justify-between gap-2 text-xs text-muted mb-4"><span>{card.label}</span><card.icon size={15} className="text-emerald-600 dark:text-emerald-400 shrink-0"/></div><div className="text-2xl sm:text-3xl font-semibold tracking-tight text-ink tabular-nums" title={card.detail}>{card.value}</div><p className="text-[11px] text-subtle mt-2 leading-relaxed">{card.detail}</p></div>)}
+          ].map(card => <div className="analytics-card !p-4 sm:!p-5" key={card.label}><div className="flex justify-between gap-2 text-xs text-muted mb-4"><span>{card.label}</span><card.icon size={15} className="text-subtle shrink-0"/></div><div className="text-2xl sm:text-3xl font-semibold tracking-tight text-ink tabular-nums" title={card.detail}>{card.value}</div><p className="text-[11px] text-subtle mt-2 leading-relaxed">{card.detail}</p></div>)}
         </div>
         {view === 'dashboard' && (rows.length ? <>
           <div className="grid lg:grid-cols-3 gap-4">
-            <div className="analytics-card lg:col-span-2"><div className="flex justify-between items-start gap-3"><div><h4 className="text-base font-semibold text-ink">Sales over time</h4><p className="text-xs text-muted mt-1">Monthly calculated sales, before returns</p></div><span className="text-[10px] font-mono text-subtle">NGN</span></div><div className="flex gap-2 sm:gap-4 items-end h-52 mt-7 border-b border-line pb-0">{monthly.map(item => <div key={item.name} className="flex flex-1 flex-col items-center justify-end h-full min-w-0"><span className="text-[9px] sm:text-[10px] text-muted tabular-nums mb-2 whitespace-nowrap">{shortMoney(item.value)}</span><div className="w-full max-w-12 rounded-t-md bg-emerald-600 dark:bg-emerald-400 transition-[height] duration-500" style={{height:`${item.value / monthlyMax * 145}px`}} title={`${item.name}: ${money(item.value)}`} /><span className="text-[10px] text-muted py-3">{item.name}</span></div>)}</div></div>
+            <div className="analytics-card lg:col-span-2"><div className="flex justify-between items-start gap-3"><div><h4 className="text-base font-semibold text-ink">Sales over time</h4><p className="text-xs text-muted mt-1">Monthly calculated sales, before returns</p></div><span className="text-[10px] font-mono text-subtle">NGN</span></div><div className="flex gap-2 sm:gap-4 items-end h-52 mt-7 border-b border-line pb-0">{monthly.map(item => <div key={item.name} className="flex flex-1 flex-col items-center justify-end h-full min-w-0"><span className="text-[9px] sm:text-[10px] text-muted tabular-nums mb-2 whitespace-nowrap">{shortMoney(item.value)}</span><div className="w-full max-w-12 rounded-t-md bg-[#353ca6] dark:bg-[#8288d6] transition-[height] duration-500" style={{height:`${item.value / monthlyMax * 145}px`}} title={`${item.name}: ${money(item.value)}`} /><span className="text-[10px] text-muted py-3">{item.name}</span></div>)}</div></div>
             <RevenueBars title="Product categories" subtitle="Calculated sales by category" rows={group(rows, 'category')} />
           </div>
           <div className="grid md:grid-cols-2 gap-4"><RevenueBars title="Market performance" subtitle="Calculated sales by market" rows={group(rows, 'state')} /><RevenueBars title="Sales channels" subtitle="Calculated sales by channel" rows={group(rows, 'channel')} /></div>
@@ -111,7 +111,7 @@ export const BootcampDashboard: React.FC<{ preset?: BootcampPreset }> = ({ prese
           {step:'01', title:'Prepare the data', text:`The workbook contains ${source.rawCount} raw rows and ${source.rows.length} cleaned transactions. Its cleaned sheet standardizes markets and categories and restores missing product costs.`},
           {step:'02', title:'Reconcile sales', text:'Calculated sales = units × unit price × (1 − discount). Gross profit = calculated sales − total cost. These are the cleaned workbook fields used in this preview.'},
           {step:'03', title:'Explore the results', text:'Compare markets, channels, categories, and months with shared filters. View the individual transactions or download the original workbook to inspect the Excel analysis.'},
-        ].map(item => <div className="analytics-card" key={item.step}><span className="text-emerald-700 dark:text-emerald-400 font-mono text-xs">{item.step}</span><h4 className="font-semibold text-base my-3">{item.title}</h4><p className="text-sm text-muted leading-relaxed">{item.text}</p></div>)}</div>}
+        ].map(item => <div className="analytics-card" key={item.step}><span className="text-accent font-mono text-xs">{item.step}</span><h4 className="font-semibold text-base my-3">{item.title}</h4><p className="text-sm text-muted leading-relaxed">{item.text}</p></div>)}</div>}
       </div>
       <div className="px-5 sm:px-7 py-4 border-t border-line bg-inset text-[11px] text-muted leading-relaxed">Bootcamp dataset · Source: Cleaned_Data worksheet. Sales and profit include transactions flagged as returned, before any return adjustment. Return rate = flagged transactions / matching transactions. Filters update this web preview; the Excel download is the original workbook.</div>
     </div>

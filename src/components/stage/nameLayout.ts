@@ -8,7 +8,7 @@ export interface NameBox {
 }
 
 export function setNameFont(ctx: CanvasRenderingContext2D, size: number) {
-  ctx.font = `800 ${size}px Archivo, sans-serif`;
+  ctx.font = `700 ${size}px Archivo, sans-serif`;
   (ctx as CanvasRenderingContext2D & { fontStretch?: string }).fontStretch = 'expanded';
 }
 

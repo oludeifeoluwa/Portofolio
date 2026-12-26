@@ -11,6 +11,7 @@ import { ScrambleText } from '../motion/ScrambleText';
 export const SECTIONS = [
   { id: 'work', label: 'Work' },
   { id: 'data', label: 'Data' },
+  { id: 'about', label: 'About' },
   { id: 'cv', label: 'CV' },
   { id: 'contact', label: 'Contact' },
 ];
@@ -21,10 +22,15 @@ export function useSectionLink() {
   const { scrollTo } = useSmoothScroll();
   const { go } = useRift();
   return (id: string) => {
-    if (pathname === '/') scrollTo(`#${id}`, { offset: id === 'work' ? 0 : -24 });
+    if (pathname === '/') scrollTo(`#${id}`);
     else go(`/#${id}`);
   };
 }
+
+/* Bare at the top of the page. Once it floats over content it gets a backing, so it stays readable. */
+const PILL = 'pointer-events-auto h-12 items-center rounded-full text-paper transition-colors duration-300';
+
+const Avatar: React.FC = () => <img src="/assets/icon-180.png" alt="" width={36} height={36} className="h-9 w-9 rounded-full" draggable={false} />;
 
 /** Sun in the dark theme, moon in the light one; the new theme grows out of the button. */
 const ThemeToggle: React.FC = () => {
@@ -62,16 +68,17 @@ const ThemeToggle: React.FC = () => {
 export const Nav: React.FC = () => {
   const { scrollY } = useScroll();
   const [hidden, setHidden] = useState(false);
-  const [solid, setSolid] = useState(false);
   const [open, setOpen] = useState(false);
+  const [floating, setFloating] = useState(false);
+  const pill = `${PILL} ${floating && !open ? 'bg-night/85 backdrop-blur-md' : ''}`;
   const toSection = useSectionLink();
   const { stop, start, scrollTo } = useSmoothScroll();
   const { pathname } = useLocation();
 
   useMotionValueEvent(scrollY, 'change', (y) => {
     const prev = scrollY.getPrevious() ?? 0;
-    setSolid(y > 40);
     setHidden(y > prev && y > 160 && !open);
+    setFloating(y > 40);
   });
 
   useEffect(() => {
@@ -94,31 +101,32 @@ export const Nav: React.FC = () => {
   return (
     <>
       <motion.header
-        className="fixed inset-x-0 top-0 z-[60]"
+        className="pointer-events-none fixed inset-x-0 top-0 z-[60]"
         animate={{ y: hidden ? '-110%' : '0%' }}
         transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
       >
         <div
-          className={`wrap flex h-[68px] items-center justify-between transition-[background-color,border-color] duration-500 border-b ${
-            solid ? 'bg-night/80 backdrop-blur-md border-rule/70' : 'bg-transparent border-transparent'
-          }`}
+          className="flex items-center justify-between p-[calc(var(--gap)+8px)] sm:p-[calc(var(--gap)+12px)]"
         >
           {pathname === '/' ? (
             <button
               data-cell
               data-scramble-host
+              data-cell-pad="0"
               onClick={() => scrollTo(0)}
-              className="display-wide text-[17px] cursor-pointer"
+              className={`${pill} display-wide inline-flex cursor-pointer gap-3 pl-1.5 pr-4 text-[16px] max-[359px]:gap-2 max-[359px]:pr-3 max-[359px]:text-[13px]`}
             >
+              <Avatar />
               <ScrambleText text="Olude Ifeoluwa" />
             </button>
           ) : (
-            <RiftLink to="/" label="Home" data-cell data-scramble-host className="display-wide text-[17px]">
+            <RiftLink to="/" label="Home" data-cell data-cell-pad="0" data-scramble-host className={`${pill} display-wide inline-flex gap-3 pl-1.5 pr-4 text-[16px] max-[359px]:gap-2 max-[359px]:pr-3 max-[359px]:text-[13px]`}>
+              <Avatar />
               <ScrambleText text="Olude Ifeoluwa" />
             </RiftLink>
           )}
 
-          <nav aria-label="Main" className="hidden md:flex items-center gap-1">
+          <nav aria-label="Main" className={`${pill} hidden gap-0.5 px-2 md:flex`}>
             {SECTIONS.map((s) => (
               <button
                 key={s.id}
@@ -137,16 +145,16 @@ export const Nav: React.FC = () => {
               data-scramble-host
               href={PROFILE.cvUrl}
               download="Olude_Ifeoluwa_CV.pdf"
-              className="ml-3 px-3 py-2 text-[15px] font-semibold text-accent"
+              className="px-3 py-2 text-[15px] font-medium text-paper"
             >
               <ScrambleText text="Download CV" />
             </a>
-            <span className="ml-2">
+            <span>
               <ThemeToggle />
             </span>
           </nav>
 
-          <div className="flex items-center gap-1 md:hidden">
+          <div className={`${pill} flex gap-1 px-1.5 md:hidden`}>
             <ThemeToggle />
             <button
               className="text-[15px] font-semibold px-2 py-2 cursor-pointer"
@@ -176,7 +184,7 @@ export const Nav: React.FC = () => {
                   <motion.button
                     onClick={() => select(s.id)}
                     className="display text-left cursor-pointer block"
-                    style={{ fontSize: 'clamp(48px, 15vw, 88px)' }}
+                    style={{ fontSize: 'clamp(42px, 13vw, 80px)' }}
                     initial={{ y: '105%' }}
                     animate={{ y: '0%' }}
                     exit={{ y: '105%' }}

@@ -272,10 +272,10 @@ export const RecordShelf: React.FC = () => {
   };
 
   return (
-    <section ref={sectionRef} id="builds" aria-labelledby="builds-heading" className="relative py-24 sm:py-36">
+    <section ref={sectionRef} id="builds" aria-labelledby="builds-heading" className="panel panel-ink py-24 sm:py-36">
       <div className="wrap">
         <div className="grid gap-6 lg:grid-cols-12 lg:items-end mb-12 sm:mb-20">
-          <RevealHeading id="builds-heading" text="Other builds" className="text-paper lg:col-span-7" style={{ fontSize: 'clamp(40px, 6vw, 100px)' }} />
+          <RevealHeading id="builds-heading" text="Other builds" className="text-paper lg:col-span-7" />
           <p className="text-haze leading-relaxed max-w-[46ch] lg:col-span-5">
             Smaller products and experiments from my GitHub. Pick a record to put it on and read its notes. Each one has its own tune.
           </p>
@@ -407,7 +407,7 @@ export const RecordShelf: React.FC = () => {
                       </span>
                       {isSelected && (
                         <span className="absolute -top-3 left-3 z-20 rounded-[2px] bg-signal px-2 py-0.5 text-[12px] font-semibold text-coal">
-                          Playing
+                          {sound ? 'Playing' : 'On the deck'}
                         </span>
                       )}
                     </button>

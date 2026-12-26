@@ -23,7 +23,6 @@ const ScrollManager: React.FC = () => {
       return;
     }
     const id = decodeURIComponent(hash.slice(1));
-    const offset = id === 'work' ? 0 : -24;
     // Images, fonts and the dashboards can still move the target after the first
     // jump, so settle on it again whenever the page changes height in the first
     // few seconds, unless the visitor starts scrolling.
@@ -31,7 +30,7 @@ const ScrollManager: React.FC = () => {
     const stop = () => (touched = true);
     const jump = () => {
       const el = document.getElementById(id);
-      if (el && !touched) scrollTo(el, { immediate: true, offset });
+      if (el && !touched) scrollTo(el, { immediate: true });
     };
     const timers = [80, 450, 1200].map((ms) => window.setTimeout(jump, ms));
     const resize = new ResizeObserver(jump);
@@ -60,7 +59,7 @@ export const App: React.FC = () => (
       <SmoothScrollProvider>
         <RiftProvider>
           <ScrollManager />
-          <div className="grain relative min-h-screen bg-night text-paper">
+          <div className="relative min-h-screen bg-desk text-paper">
             <Nav />
             <Routes>
               <Route path="/" element={<HomePage />} />

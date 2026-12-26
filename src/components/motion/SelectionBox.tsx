@@ -19,6 +19,7 @@ export const SelectionBox: React.FC = () => {
   const sh = useSpring(h, spring);
   const so = useSpring(opacity, { stiffness: 400, damping: 40 });
   const targetRef = useRef<HTMLElement | null>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
   const firstRef = useRef(true);
 
   useEffect(() => {
@@ -55,6 +56,8 @@ export const SelectionBox: React.FC = () => {
       targetRef.current = cell;
       cancelAnimationFrame(raf);
       if (cell) {
+        // Panels have their own highlight colour, so take it from the cell.
+        boxRef.current?.style.setProperty('--color-accent', getComputedStyle(cell).getPropertyValue('--color-accent'));
         opacity.set(1);
         loop();
       } else {
@@ -72,11 +75,11 @@ export const SelectionBox: React.FC = () => {
 
   return (
     <motion.div
+      ref={boxRef}
       aria-hidden="true"
-      className="fixed left-0 top-0 z-[70] pointer-events-none border-2 border-accent rounded-[3px]"
+      className="fixed left-0 top-0 z-[70] pointer-events-none border border-accent/50 rounded-[10px]"
       style={{ x: sx, y: sy, width: sw, height: sh, opacity: so }}
     >
-      <span className="absolute -right-[5px] -bottom-[5px] w-[8px] h-[8px] bg-accent border-2 border-night" />
     </motion.div>
   );
 };
