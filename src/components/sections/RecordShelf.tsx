@@ -1,10 +1,12 @@
-import React, { useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, LayoutGroup, motion } from 'framer-motion';
+import { Volume2, VolumeX } from 'lucide-react';
 import { GITHUB_PROJECTS } from '../../data/githubProjectsData';
 import type { GitHubRepo } from '../../types';
 import { RevealHeading } from '../motion/RevealHeading';
 import { KineticLetters } from '../motion/KineticText';
 import { useSmoothScroll } from '../../lib/smoothScroll';
+import { RecordPlayer } from '../../lib/recordPlayer';
 
 /* ---------------- Sleeve art ---------------- */
 
@@ -195,6 +197,8 @@ const Vinyl: React.FC<{ style: SleeveStyle; spinning?: boolean }> = ({ style, sp
   </span>
 );
 
+const NEEDLE_LANDS = 1.8; // seconds; matches the tonearm animation below
+
 const LAYOUT_TRANSITION = { layout: { duration: 0.9, ease: [0.76, 0, 0.24, 1] as [number, number, number, number] } };
 
 const sentence = (text: string) => text.charAt(0) + text.slice(1).toLowerCase();
@@ -210,26 +214,70 @@ const category = (text: string) => sentence(text.split(' / ').join(', '));
 export const RecordShelf: React.FC = () => {
   const [selected, setSelected] = useState(GITHUB_PROJECTS[0].name);
   const playerRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  const audioRef = useRef<RecordPlayer | null>(null);
+  const [sound, setSound] = useState(false);
   const { scrollTo } = useSmoothScroll();
   const index = GITHUB_PROJECTS.findIndex((r) => r.name === selected);
   const current = GITHUB_PROJECTS[index];
   const currentStyle = SLEEVES[index % SLEEVES.length];
 
+  const silence = useCallback(() => {
+    audioRef.current?.stop();
+    setSound(false);
+  }, []);
+
+  const toggleSound = () => {
+    if (sound) {
+      silence();
+      return;
+    }
+    try {
+      audioRef.current ??= new RecordPlayer();
+      audioRef.current.play(index);
+      setSound(true);
+    } catch {
+      /* No Web Audio in this browser: the records stay silent. */
+    }
+  };
+
+  // The music belongs to this section: it stops when the visitor scrolls past or leaves the tab.
+  useEffect(() => {
+    if (!sound || !sectionRef.current) return;
+    const io = new IntersectionObserver(([entry]) => !entry.isIntersecting && silence());
+    io.observe(sectionRef.current);
+    const onHide = () => document.hidden && silence();
+    document.addEventListener('visibilitychange', onHide);
+    return () => {
+      io.disconnect();
+      document.removeEventListener('visibilitychange', onHide);
+    };
+  }, [sound, silence]);
+
+  useEffect(
+    () => () => {
+      audioRef.current?.dispose();
+      audioRef.current = null;
+    },
+    [],
+  );
+
   const choose = (name: string) => {
     if (name === selected) return;
     setSelected(name);
+    if (sound) audioRef.current?.play(GITHUB_PROJECTS.findIndex((r) => r.name === name), NEEDLE_LANDS);
     if (window.matchMedia('(max-width: 1023px)').matches && playerRef.current) {
       scrollTo(playerRef.current, { offset: -90, duration: 0.9 });
     }
   };
 
   return (
-    <section id="builds" aria-labelledby="builds-heading" className="relative py-24 sm:py-36">
+    <section ref={sectionRef} id="builds" aria-labelledby="builds-heading" className="relative py-24 sm:py-36">
       <div className="wrap">
         <div className="grid gap-6 lg:grid-cols-12 lg:items-end mb-12 sm:mb-20">
           <RevealHeading id="builds-heading" text="Other builds" className="text-paper lg:col-span-7" style={{ fontSize: 'clamp(40px, 6vw, 100px)' }} />
           <p className="text-haze leading-relaxed max-w-[46ch] lg:col-span-5">
-            Smaller products and experiments from my GitHub. Pick a record to put it on and read its notes.
+            Smaller products and experiments from my GitHub. Pick a record to put it on and read its notes. Each one has its own tune.
           </p>
         </div>
 
@@ -264,7 +312,17 @@ export const RecordShelf: React.FC = () => {
                   </motion.svg>
                 </div>
 
-                <div className="mt-8 min-h-[300px]" aria-live="polite">
+                <button
+                  type="button"
+                  data-cell
+                  onClick={toggleSound}
+                  className="btn-line mt-3 cursor-pointer"
+                >
+                  {sound ? <VolumeX size={18} aria-hidden="true" /> : <Volume2 size={18} aria-hidden="true" />}
+                  {sound ? 'Stop the music' : 'Play this record'}
+                </button>
+
+                <div className="mt-5 min-h-[300px]" aria-live="polite">
                   <AnimatePresence mode="wait">
                     <motion.div
                       key={current.name}
